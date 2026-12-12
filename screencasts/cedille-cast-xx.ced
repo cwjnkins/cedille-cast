@@ -1,0 +1,33 @@
+-- -*- eval: (flyspell-mode); eval: (auto-fill-mode); -*-
+{- # Parigot's recursor for Scott-encoded numerals
+-- =============================================================================
+--
+-- Hello, and welcome back to the Cedille Cast. This video explores a very neat
+-- in Cedille concerning the typing of Michell Parigot's strongly normalizing
+-- recursor for Scott naturals. The Scott encoding was discussed briefly in a
+-- previous video in this series concerning derivable recursive types. In brief,
+-- the Scott encoding of naturals is characterized by having an efficient
+-- predecessor function, lacking an intrinsic way to define iterative functions
+-- over them, and appearing to require recursive types in order to type. This
+-- is in contrast to the more well-known Church encoding (sometimes called the
+-- Bohm-Berraducci encoding), which are inherently iterative, lack an efficient
+-- predecessor (the proof of which is due to Parigot himself!), and whose type
+-- can be given in System F without recursive types.
+--
+-- It appears to be a not too widely known fact that in his paper "Programming
+-- with proofs: a second order type theory", Parigot produced a lambda calculus
+-- term which operates as a strongly-normalizing recursor for Scott-encoded
+-- numerals -- that is to say, a way to defining total recursive functions over
+-- them. This obscurity is perhaps partially due to the fact that in this paper,
+-- he did not refer to the Scott encoding as-such. What's more, Parigot proved
+-- that this recursor has a logical interpretation -- that is to say, a typing
+-- derivation -- corresponding to proof by induction over these numerals.
+--
+-- Parigot's proof regarding this fact is interesting because it relies on a
+-- kind of meta-reasoning on terms: he uses a lemma to show that any untyped
+-- lambda calculus term that satisfies certain case equations for zero and
+-- successor must have a certain type within his type system, and then gives
+-- such a term. This video carries out this proof directly in Cedille.
+--
+-- 
+-}
