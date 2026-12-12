@@ -39,8 +39,8 @@ import top.
 -- F, such as the Church encoding, and then trying to define an efficient
 -- predecessor for them. For the Church encoding, the problem can be traced back
 -- to 1952 with Kleene's linear-time predecessor function for Church numerals.
--- In a 1990 paper, Parigot showed that no constant time predecessor for Church
--- numerals is possible -- this avenue, too, is foreclosed.
+-- In a 1990 paper, Parigot[3] showed that no constant time predecessor for
+-- Church numerals is possible -- this avenue, too, is foreclosed.
 --
 -- This video discusses a third viable-seeming avenue to answering the open
 -- problem affirmatively. As you might have gathered, this too runs into
@@ -283,4 +283,9 @@ _ : { succLR ≃ succSU } = β .
 -- 2. Lepigre, R., & Raffalli, C. (2019). Practical subtyping for Curry-style
 --    languages. ACM Trans. Program. Lang. Syst., 41(1), 5–1–5–58.
 --    http://dx.doi.org/10.1145/3285955
+--
+-- 3. Parigot, M. (1989). On the representation of data in lambda-calculus. In
+--    E. B{\"{o}}rger, H. K. B{\"{u}}ning, & M. M. Richter, CSL} '89, 3rd
+--    Workshop on Computer Science Logic, Kaiserslautern, Germany, October 2-6,
+--    1989, Proceedings (pp. 309–321). Berlin, Heidelberg: Springer.
  
