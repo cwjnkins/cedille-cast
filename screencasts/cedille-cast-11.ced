@@ -7,68 +7,95 @@ import top.
 {- # System F Types for Scott Naturals -}
 -- ==================================================
 
--- Hello, and welcome back to the Cedille cast. Attentive viewers may have
--- noticed that there has been something of a pause since the last upload to
--- this channel! I decided to come back to this channel because there is a topic
--- I have been wanting to cover for a while, but for which I had never seemed to
--- find the time. In a way, this video is something of a present to myself, but
--- I hope you will find it interesting as well.
+-- Hello, and welcome back to the Cedille Cast. The attentive viewer may have
+-- noticed that there has been a bit of a gap in my upload schedule -- I hope
+-- haven't missed anything interesting! :)
 --
--- Today, we're going to explore the surprising result that a form of
--- Scott-encoded naturals, and indeed any Scott-encoded data, is typeable in
--- System F. The reason that this is surprising is that it would seem to solve
--- an open problem in type theory and lambda calculus: whether recursive
--- datatype system, which have efficient predecessors, can be defined in System
--- F. This problem was thoroughly explored in the 1999 paper by Splawski and
--- Urzyczyn[1], who conjectured that this is not possible, but the seeds of the
--- problem can be traced back further, even to 1952 with Kleene's linear-time
--- predecessor for Church numerals. The connection is this: Church-encoded
--- datatypes are definable in System F, and if one could also define an
--- /efficient/ predecessor for them, then the question would be answered in the
--- affirmative.
+-- I have come back to this channel because there is a topic I have been wanting
+-- to cover for a while -- I think now at least 5 years -- but that I had never
+-- seemed to find the time to do so. In truth, this video is something of a Yule
+-- present to myself; I would count myself as lucky if even half a dozen others
+-- found this interesting.
 --
--- This video discusses a different approach to the problem. Scott-encoded data
--- readily admit efficient predecessors. If these could be typed in System F,
--- then so too would Parigot encodings (these are encodings that combine the
--- methods of Church and Scott), and since these have recursion, the problem
--- would again be answered in the affirmative. In this video, I will show you
--- that Scott encoded data *can* be typed in System F, but -- spoiler
--- warning -- the problem stubbornly remains open.
+-- Today, I'm going to show you the surprising result that a form of the
+-- Scott-encoded naturals is indeed typeable in System F! Now, the reason that
+-- this is surprising is that, at first blush, it would seem to solve an open
+-- problem in typed lambda calculi in the affirmative: whether datatypes with
+-- principles of both iteration *and* case-distinction can be efficiently
+-- encoded in System F. Furthermore, it is my impression that most people who
+-- are aware of this open problem lean towards the belief that this is *not*
+-- possible. The reason for this is that promising-seeming avenues to do this
+-- quickly hit a brick wall.
 --
--- The result I will show you comes from Lepigre and Raffali's 2019 article,
--- "Practical Subtyping for Curry-style Languages." The type is quite intricate,
--- so I find it best to begin by looking at the untyped encodings first to see
--- the behaviors that the types describe statically.
+-- Perhaps the most natural first avenue is trying to find an efficient encoding
+-- of recursive types in System F. The reason for this is that System F
+-- *together with recursive types* quite readily admits such efficient
+-- encodings. So, find an efficient reduction of recursive types into System F,
+-- and you carry those encodings along with it. This is the approach explored in
+-- a 1999 paper by Splawski and Urzyczyn[1]. Explored, and foreclosed: they
+-- showed that no such reduction is possible.
 --
--- Recall the definition of Scott numerals and their case distinction scheme.
+-- Another avenue is identifying datatype encodings that are definable in System
+-- F, such as the Church encoding, and then trying to define an efficient
+-- predecessor for them. For the Church encoding, the problem can be traced back
+-- to 1952 with Kleene's linear-time predecessor function for Church numerals.
+-- In a 1990 paper, Parigot showed that no constant time predecessor for Church
+-- numerals is possible -- this avenue, too, is foreclosed.
+--
+-- This video discusses a third viable-seeming avenue to answering the open
+-- problem affirmatively. As you might have gathered, this too runs into
+-- difficulties, though I am not aware of any proof like for the other two.
+-- There is another kind of datatype encoding, the Scott encoding, that readily
+-- admits an efficient case-distinction principle. Less well known, it even
+-- admits an iteration scheme! If we could find a way to give these System F
+-- types, we would be golden.
+--
+-- Now, and as I mentioned at the outset, there is indeed a way to give System F
+-- types to a form of Scott-encoded data. This result comes from a 2019 article
+-- by Lepigre and Raffali, "Practical Subtyping for Curry-Style Languages". The
+-- main subject of the video is going to be explaining this type, which is quite
+-- intricate. Because I'm a Cediller, I find it most intuitive to begin by
+-- looking at the untyped encodings first, and showing what is the dynamic
+-- behavior that the type will describe statically.
+
+--
+-- Recall the definitions of Scott numerals and their case-distinction scheme.
+-- For the encoding of zero, we return the abstracted interpretation of the
+-- constructor for zero, 'z'.
 zeroSU : Top
 = β{| λ z. λ s. z |} .
 
+-- To encode successor, we apply the abstracted interpretation `s` of the
+-- successor constructor to the predecessor `n`, ignoring `z`
 succSU : Top
 = β{| λ n. λ z. λ s. s n |} .
--- In defining successor, we apply the given function `s` directly to the
--- predecessor `n`, ignoring `z`.
 
+-- So you see, the Scott encoding identifies datatypes with their case
+-- distinction scheme, similar to how the Church encoding identifies datatypes
+-- with their iteration scheme.
 caseSU : Top
 = β{| λ z. λ s. λ n. n z s |} .
 
--- These three definitions can be seen as the (operational part of the) solution
--- to the following system of equations for the case distinction scheme.
+-- We can readily check that these definitions satisfy the system of equations
+-- corresponding to the operational semantics of the case-distinction scheme.
 --
 _ : ∀ t1: Top. ∀ t2: Top. { caseSU t1 t2 zeroSU ≃ t1 }
 = Λ _. Λ _. β.
 _ : ∀ n: Top. ∀ t1: Top. ∀ t2: Top. { caseSU t1 t2 (succSU n) ≃ t2 n }
 = Λ _. Λ _. Λ _. β.
 
--- The Scott encoding identifies data with their case distinction scheme, so it
--- is no surprise that the following identity holds.
+-- Now, for this next step we make a move that is mundane to the lambda calculus
+-- theorist, but which to the orthodox type theorist is somewhere between
+-- heresy and farce: we can state the fact that Scott naturals *are*
+-- their own case distinction schemes in equational form.
 _ : ∀ n: Top. { n ≃ λ z. λ s. caseSU z s n }
 = Λ n. β.
 
--- For me, it is this next step that is the most amazing. In order to type the
--- above definitions in System F, we will /introduce/ recursion into this system
--- of equations, using the above identity and eta-expansion. To make this easier
--- to see, we will alias `caseSU` as `iterLRU` (LR for "Lepigre-Raffalli").
+-- For me, it is this next step that is the most amazing. In order to type a
+-- variation on the above definitions in System F, we will /introduce/ recursion
+-- into this system of equations, using the above identity and eta-expansion. To
+-- make this easier to see, we will alias `caseSU` as `iterLRU` (where "LR" is
+-- mnemonic for "Lepigre-Raffalli").
 
 iterLRU : Top
 = caseSU .
@@ -79,20 +106,27 @@ _ : ∀ t1: Top. ∀ t2: Top. { iterLRU t1 t2 zeroSU ≃ t1 }
 _ : ∀ n: Top. ∀ t1: Top. ∀ t2: Top.
     { iterLRU t1 t2 (succSU n) ≃ t2 (λ z. λ s. iterLRU z s n) }
 = Λ _. Λ _. Λ _. β.
-
--- What we are seeing here is a trick that is much like what is used for Mendler
--- encodings: the step case is given a /handle/ for subsequent recursive calls.
--- In the Mendler encoding, this handle bakes in the algebra (the base and step
--- cases) and takes the predecessor as an argument; in the Lepigre-Raffalli
--- encoding, the predecessor is baked in, and the handle awaits the algebra.
+-- Remember that the argument to `t2` is the same as `n`. And yet, now we've
+-- introduced recursion into our system of equations! Under that more
+-- "recursive" interpretation, what we are seeing is a trick that is much like
+-- what is used for Mendler encodings: the step case is given a /handle/ for
+-- subsequent recursive calls. In the Mendler encoding, this handle bakes in the
+-- algebra (the base and step cases) and takes the predecessor as an argument;
+-- in the Lepigre-Raffalli encoding, we see the reverse: the *predecessor* is
+-- baked in, and the handle awaits an algebra that will vary.
 --
--- Now intuitively, for iteration we will want it to be the case that the base
--- and step cases given to the handle are the same base and step case we started
--- with. We can achieve that by deriving a new set of equations from those above
--- that introduces self-application (parentheses added for emphasis).
+-- Now, this is a little exotic, and the standard way of showing we have come up
+-- with something sensible here is to show how we can reduce something like
+-- standard iteration, which we are comfortable with, to this "weird" recursion
+-- principle. To do that, we first observe that in the "normal" iteration
+-- scheme, the algebra does not vary: we will want the same effective base and
+-- step case to be given to the handle for recursion as what we start with with.
+-- We can achieve that by specializing the above equations to introduce
+-- self-application. All we're doing, though, is adding an application to the
+-- arguments `t1 t2` to both sides of the equations.
 
 _ : ∀ t1: Top. ∀ t2: Top.
-    { (iterLRU t1 t2 zeroSU) t1 t2 ≃ (t1) t1 t2 }
+    { (iterLRU t1 t2 zeroSU) t1 t2 ≃ t1 t1 t2 }
 = Λ _. Λ _. β .
 _ : ∀ n: Top. ∀ t1: Top. ∀ t2: Top.
     { (iterLRU t1 t2 (succSU n)) t1 t2 ≃ (t2 (λ z. λ s. iterLRU z s n)) t1 t2 }
@@ -102,7 +136,8 @@ _ : ∀ n: Top. ∀ t1: Top. ∀ t2: Top.
 -- encoding is that it is affine, which these equations are not (meta-variables
 -- occur non-linearly on both sides of both equations). Also, it's not clear (at
 -- least to me) that these equations admit a unique solution in System F. To
--- resolve that, we will generalize away the nonlinearity.
+-- resolve that, we will generalize away the nonlinearity -- and in doing so,
+-- safely contain the self-reference.
 
 _ : ∀ t1: Top. ∀ t2: Top. ∀ t1': Top. ∀ t2': Top.
 { iterLRU t1 t2 zeroSU t1' t2' ≃ t1 t1' t2' }
@@ -111,87 +146,132 @@ _ : ∀ n: Top. ∀ t1: Top. ∀ t2: Top. ∀ t1': Top. ∀ t2': Top.
 { iterLRU t1 t2 (succSU n) t1' t2' ≃ t2 (λ z. λ s. iterLRU z s n) t1' t2' }
 = Λ _. Λ _. Λ _. Λ _. Λ _. β.
 
--- In doing this, we will finally obtain a unique solution that is typeable in
--- System F, but the generalization has cost us some precision: the type we will
--- define is a /super-type/ of Scott naturals.
+-- See here that we've introduced `t1'` and `t2'`
+
+-- In doing this, we will finally obtain a solution that is typeable in System
+-- F, though we will soon see there is a catch. First, though, let us find a
+-- type.
 --
--- Let us now turn to the types for these entities, starting with the base case.
--- Our transformations to the equations have made the base case a function of a
--- certain shape, but our intended usage is that the base case obtains some
--- constant result determined by the user. We can regain this interpretation,
--- and deal with the now-hidden self application, by giving t1 the type of a
--- constant function (parameter `X` is the user-supplied result type).
+-- Our transformations have imposed upon the base case a certain shape. Our
+-- intuition from "normal" iteration, however, is that a base case provides some
+-- constant result determined by the calling context. We can regain this
+-- interpretation, and deal with the now-hidden self application, by giving t1
+-- the type of a constant function (parameter `X` stands for the type of the
+-- desired result).
 
 NatBase : ★ ➔ ★ = λ X: ★. ∀ Z: ★. ∀ S: ★. Z ➔ S ➔ X .
 
 -- The situation for the step case is trickier, so we will work in stages. We
--- can use part of our solution for the base case to address the hidden
--- self-application: impredicatively quantified type variables for the types of
--- t1' and t2'.
+-- again use impredicative quantification to tame self application, with `Z` and
+-- `S` standing in for the types of terms `t1'` and `t2'` (themselves the
+-- intended aliases for `t1` and `t2` again).
 --
 --     NatStep : ★ ➔ ★ = λ X: ★. ∀ Z: ★. ∀ S: ★. ● ➔ Z ➔ S ➔ X .
 --
--- Since our interpretation for `t2` is that it use its handle for recursion on
--- t1' and t2' (which stand in for t1 and t2), we can refine its type further.
+-- The hole we have here is for the type of the handle for recursion. Since our
+-- interpretation for `t2` is that it use its handle on t1' and t2' (which,
+-- against stand in for t1 and t2), we can refine its type further.
 --
 --     NatStep : ★ ➔ ★ = λ X: ★. ∀ Z: ★. ∀ S: ★. (Z ➔ S ➔ ●) ➔ Z ➔ S ➔ X .
 --
--- The last step is to observe that the way we have been using `iterLRU` is as a
+-- For the last step, observe that the way we have been using `iterLRU` is as a
 -- function of 5 arguments, where the 4th and 5th arguments have the same type,
--- resp., as the 1st and 2nd.
+-- resp., as the 1st and 2nd. The type of the handle, then, corresponds to
+-- taking our recursion scheme, instantiating with the outer type variables `Z`
+-- and `Y`, and fixing the third argument.
 --
 NatStep : ★ ➔ ★ = λ X: ★. ∀ Z: ★. ∀ S: ★. (Z ➔ S ➔ Z ➔ S ➔ X) ➔ Z ➔ S ➔ X .
 --                                        ^-----------------^
 --                                        λ z. λ s. λ z'. λ s'. iterLRU z s n z' s'
 --
--- We at last have a solution for typing this supertype of Scott naturals.
+-- We at last have a solution that gives a System F type for eta-expanded Scott
+-- naturals.
 NatLR : ★ = ∀ X: ★. NatBase ·X ➔ NatStep ·X ➔ NatBase ·X ➔ NatStep ·X ➔ X .
 -- Note the correspondence between the shape of this and that of the type of the
--- handle in `NatStep`. We next define the constructors that correspond to the
--- Scott naturals, showing that they are in fact beta-eta equal (up to erasure).
+-- handle in `NatStep`.
+--
+-- Now, normally I would proceed by defining the constructors. Unfortunately, in
+-- my view that "gives the game away" a little bit, as it is in the definition
+-- of successor that we see the clearest sign of trouble. Instead, let us first
+-- enjoy the ingenious reduction of normal iteration to "weird" iteration.
+--
+-- First, let us show we can actually assign the time we constructed to `iterLRU`.
+
+iterLR : ∀ X: ★. NatBase ·X ➔ NatStep ·X ➔ NatLR ➔ NatBase ·X ➔ NatStep ·X ➔ X
+= Λ X. λ z. λ s. λ n. λ z'. λ s'. n z s z' s' .
+
+_ : { iterLR ≃ iterLRU } = β .
+-- Because of this definitional equality, we know it has the desired
+-- computational behavior.
+
+-- Next, we show how to turn "normal" algebras into "weird" ones.
+--
+-- The base case is straightforward: ignore the "weirdness" and return the outer
+-- `z`, our true base case.
+baseLR : ∀ X: ★. X ➔ NatBase ·X
+= Λ X. λ z. Λ Z. Λ S. λ z'. λ s'. z .
+
+-- For the step case, we pass to our "normal" stepper `s` the result of invoking
+-- the handle `rec` for recursion on duplicate copies of `z'` (standing for the
+-- true base case) and `s'` (standing for the true step case -- `s` itself).
+stepLR : ∀ X: ★. (X ➔ X) ➔ NatStep ·X
+= Λ X. λ s. Λ Z. Λ S. λ rec. λ z'. λ s'. s (rec z' s' z' s') .
+
+-- and now: "normal" iteration!
+iter : ∀ X: ★. X ➔ (X ➔ X) ➔ NatLR ➔ X
+= Λ X. λ z. λ s. λ n.
+  iterLR ·X (baseLR z) (stepLR s) n (baseLR z) (stepLR s) .
+--
+-- Again, this is obtained through a form of self-application, made safe through
+-- impredicative (parametric) polymorphism.
+
+-- Of course, none of this means much if we cannot actually make any terms of
+-- type NatLR, so we now turn to the constructors. Zero is simple enough:
 
 zeroLR : NatLR
 = Λ X. λ z. λ s. λ z'. λ s'. z z' s' .
 _ : { zeroLR ≃ zeroSU } = β .
 
+-- One small wrinkle that is maybe already apparent: this type admits
+-- noncanonical naturals. For example, here is a type-correct "alternative
+-- zero":
+
+zeroLRNonCanonical : NatLR
+= Λ X. λ z. λ s. λ z'. λ s'. z' z s' .
+
+_ : { zeroLRNonCanonical ≃ zeroSU } ➾ ∀ X: ★. X
+= Λ eq. δ - eq .
+
+-- Still, though, this semantic blight might be worthwhile if it lets us smuggle
+-- Scott naturals into System F. Alas, it is here where we see the clearest sign
+-- of trouble for defining an efficient predecessor: when we define successor,
+-- we do not pass to the "step" case the predecessor in its full generality.
+-- Instead, it receives the predecessor in a form in which it is "committed" to
+-- computing some given result type.
+
 succLR : NatLR ➔ NatLR
 = λ n. Λ X. λ z. λ s. λ z'. λ s'. s (n ·X) z' s' .
+
 _ : { succLR ≃ succSU } = β .
--- Here we see our first clear sign of trouble where it comes to defining an
--- efficient predecessor for this supertype of Scott numerals: the step case is
--- not given the predecessor in its general form, only in a form that is
--- "committed" to computing a given result type.
 
--- We continue on with the definition of (typed) iterLR
-iterLR : ∀ X: ★. NatBase ·X ➔ NatStep ·X ➔ NatLR ➔ NatBase ·X ➔ NatStep ·X ➔ X
-= Λ X. λ z. λ s. λ n. λ z'. λ s'. n z s z' s' .
-_ : { iterLR ≃ iterLRU } = β .
+-- Under the System F typing discipline, we appear to loose all hope: `s` will
+-- never be able to "see" that its argument is "really just" `n` (and indeed, I
+-- am fairly certain System F admits models where that is *not* the case!). Of
+-- course, this is not a proof, but this suggests yet another negative result
+-- for the as-yet still open problem of whether datatypes can be efficiently
+-- encoded in System F.
+--
+-- Thanks for watching this video. As a follow up, I want to show how we can use
+-- Cedille's type system to repair the foregoing deficiencies and derive
+-- induction and efficient (dependent) case distinction for Scott naturals! This
+-- of course doesn't make any progress towards the open problem: since recursive
+-- types are definable in Cedille, there of course can be no embedding into
+-- System F. However, I think this derivation shows off a very neat feature of
+-- Cedille: its ability to internalize its typing in a way that allows for a
+-- limited form of "meta-reasoning".
+--
+-- Stay tuned! Hopefully, the next one will not take me another 7 years! :)
 
--- To show that this is actually something interesting, let's derive the
--- iteration principle for natural numbers from these definitions.
-
-iter : ∀ X: ★. X ➔ (X ➔ X) ➔ NatLR ➔ X
-= Λ X. λ z. λ s. λ n.
-  [base : NatBase ·X = Λ Z. Λ S. λ z'. λ s'. z ]
-- [step : NatStep ·X = Λ Z. Λ S. λ rec. λ z'. λ s'. s (rec z' s' z' s') ]
-- iterLR ·X base step n base step .
-
-_ : ∀ z: Top. ∀ s: Top. { iter z s zeroLR ≃ z }
-= Λ z. Λ s. β .
-
-_ : ∀ n: Top. ∀ z: Top. ∀ s: Top. { iter z s (succLR n) ≃ s (iter z s n) }
-= Λ n. Λ z. Λ s. β .
-
--- Let's step back. Earlier, I said that this type describes a supertype of
--- Scott naturals. Like with the Parigot encoding, this Lepigre-Raffalli
--- encoding suffers from a failure of canonicity: there are terms of type
--- `NatLR` that are not generated by the constructors `zeroLR` and `succLR`.
-
-succLRNoncanonical : NatLR ➔ NatLR
-= λ n. Λ X. λ z. λ s. λ z'. λ s'. s' (n ·X) z s .
-
-_ : { succLRNoncanonical ≃ succLR } ➾ ∀ X: ★. X
-= Λ eq. δ - eq .
 
 {- # References -}
 -- ==================================================
